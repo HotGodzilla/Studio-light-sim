@@ -1,0 +1,124 @@
+{
+  "studioInfo": {
+    "title": "3D Studio Light Stager",
+    "subtitle": "Mid-fidelity lighting prototype"
+  },
+  "inventory": [
+    {
+      "id": "softbox-1",
+      "type": "softbox",
+      "name": "Softbox 1",
+      "role": "Key Light",
+      "defaultPos": { "x": -2.4, "y": 0, "z": 2.4 },
+      "defaultRotY": 2.35,
+      "defaultIntensity": 140,
+      "defaultTemp": 5500,
+      "defaultSpread": 40
+    },
+    {
+      "id": "softbox-2",
+      "type": "softbox",
+      "name": "Softbox 2",
+      "role": "Fill Light",
+      "defaultPos": { "x": 2.6, "y": 0, "z": 2.2 },
+      "defaultRotY": -2.25,
+      "defaultIntensity": 75,
+      "defaultTemp": 5500,
+      "defaultSpread": 52
+    },
+    {
+      "id": "softbox-3",
+      "type": "softbox",
+      "name": "Softbox 3",
+      "role": "Rim / Hair Light",
+      "defaultPos": { "x": -1.8, "y": 0, "z": -2.2 },
+      "defaultRotY": 0.68,
+      "defaultIntensity": 115,
+      "defaultTemp": 6200,
+      "defaultSpread": 32
+    },
+    {
+      "id": "softbox-4",
+      "type": "softbox",
+      "name": "Softbox 4",
+      "role": "Backdrop / Accent",
+      "defaultPos": { "x": 2.0, "y": 0, "z": -2.0 },
+      "defaultRotY": -0.78,
+      "defaultIntensity": 90,
+      "defaultTemp": 3400,
+      "defaultSpread": 45
+    },
+    {
+      "id": "mannequin",
+      "type": "mannequin",
+      "name": "Mannequin",
+      "role": "Subject",
+      "defaultPos": { "x": 0, "y": 0, "z": 0 },
+      "defaultRotY": 0
+    },
+    {
+      "id": "camera",
+      "type": "camera",
+      "name": "Camera",
+      "role": "Capture Angle",
+      "defaultPos": { "x": 0, "y": 0, "z": 3.5 },
+      "defaultRotY": 3.1416,
+      "defaultFov": 45
+    }
+  ],
+  "presets": [
+    {
+      "id": "blank",
+      "name": "Blank Stage",
+      "description": "Empty studio floor. Place items from the left panel to begin.",
+      "items": {}
+    },
+    {
+      "id": "three-point",
+      "name": "3-Point Studio",
+      "description": "Classic Key, Fill, and Rim softboxes around the mannequin.",
+      "items": {
+        "mannequin": { "x": 0, "y": 0, "z": 0, "rotY": 0 },
+        "camera": { "x": 0, "y": 0, "z": 3.5, "rotY": 3.1416, "fov": 45 },
+        "softbox-1": { "x": -2.3, "y": 0.2, "z": 2.2, "aimAtSubject": true, "on": true, "intensity": 145, "temp": 5500, "spread": 38, "tilt": -0.15 },
+        "softbox-2": { "x": 2.6, "y": 0, "z": 2.0, "aimAtSubject": true, "on": true, "intensity": 65, "temp": 5800, "spread": 55, "tilt": -0.1 },
+        "softbox-3": { "x": -1.6, "y": 0.4, "z": -2.2, "aimAtSubject": true, "on": true, "intensity": 120, "temp": 6500, "spread": 32, "tilt": -0.25 }
+      }
+    },
+    {
+      "id": "rembrandt",
+      "name": "Dramatic Side Key",
+      "description": "Single strong warm key light from 45 degrees with deep studio shadow.",
+      "items": {
+        "mannequin": { "x": 0, "y": 0, "z": 0, "rotY": 0.2 },
+        "camera": { "x": 0, "y": 0, "z": 3.4, "rotY": 3.1416, "fov": 38 },
+        "softbox-1": { "x": -2.2, "y": 0.35, "z": 1.6, "aimAtSubject": true, "on": true, "intensity": 175, "temp": 3400, "spread": 30, "tilt": -0.2 },
+        "softbox-4": { "x": 1.8, "y": 0, "z": -2.3, "aimAtSubject": false, "rotY": 0, "on": true, "intensity": 70, "temp": 6800, "spread": 48, "tilt": -0.05 }
+      }
+    },
+    {
+      "id": "high-key",
+      "name": "High-Key Even (4 Lights)",
+      "description": "All 4 softboxes active for bright, low-shadow commercial coverage.",
+      "items": {
+        "mannequin": { "x": 0, "y": 0, "z": 0, "rotY": 0 },
+        "camera": { "x": 0, "y": 0, "z": 3.6, "rotY": 3.1416, "fov": 45 },
+        "softbox-1": { "x": -2.4, "y": 0.1, "z": 2.3, "aimAtSubject": true, "on": true, "intensity": 120, "temp": 5500, "spread": 55, "tilt": -0.1 },
+        "softbox-2": { "x": 2.4, "y": 0.1, "z": 2.3, "aimAtSubject": true, "on": true, "intensity": 120, "temp": 5500, "spread": 55, "tilt": -0.1 },
+        "softbox-3": { "x": -1.8, "y": 0.25, "z": -1.9, "aimAtSubject": true, "on": true, "intensity": 110, "temp": 5600, "spread": 50, "tilt": -0.15 },
+        "softbox-4": { "x": 1.8, "y": 0.25, "z": -1.9, "aimAtSubject": true, "on": true, "intensity": 110, "temp": 5600, "spread": 50, "tilt": -0.15 }
+      }
+    }
+  ],
+  "subjectTones": [
+    { "id": "clay", "label": "Mid Clay", "color": "#b8b4ac", "roughness": 0.72 },
+    { "id": "plaster", "label": "White Plaster", "color": "#e4e4e0", "roughness": 0.65 },
+    { "id": "charcoal", "label": "Dark Matte", "color": "#4b4b4e", "roughness": 0.82 }
+  ],
+  "tips": [
+    "Move a softbox closer to the mannequin to increase brightness and shadow contrast (light falloff).",
+    "Use Softbox 1 as Key (strong) and Softbox 2 as Fill (softer) to sculpt 3D depth.",
+    "Place a softbox behind the mannequin to create a bright rim edge against the dark backdrop.",
+    "Switch to Camera View in the top bar to see what your placed camera captures."
+  ]
+}

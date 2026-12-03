@@ -1,0 +1,569 @@
+/* ==========================================================================
+   PSEUDOCODE — Minimal Mid-Fidelity Prototype Stylesheet
+   Goal: Keep colors neutral, borders crisp, and layout locked to the screen
+         so the 3D lighting stage stays the main focus.
+   ========================================================================== */
+
+/* PSEUDOCODE: Reset default browser spacing so panels align flush to edges */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* PSEUDOCODE: Theme Variables — minimal monochrome palette + Futura font stack */
+:root {
+  --bg: #f3f3f1;
+  --surface: #ffffff;
+  --surface-alt: #f8f8f6;
+  --border: #d4d4cf;
+  --text: #1c1c1c;
+  --text-muted: #666662;
+  --accent: #222222;
+  --accent-soft: #eaeae6;
+  --danger: #a33333;
+  --stage-bg: #121214;
+  --font-main: "Futura", "Jost", "Century Gothic", sans-serif;
+}
+
+/* PSEUDOCODE: Lock page to full viewport height with Futura (Jost / Century Gothic fallbacks) */
+html,
+body {
+  height: 100%;
+  font-family: var(--font-main);
+  font-size: 13px;
+  color: var(--text);
+  background: var(--bg);
+  overflow: hidden;
+}
+
+/* PSEUDOCODE — Top Bar:
+   Fixed 48px horizontal bar using Flexbox to space left title,
+   center view toggle, and right studio controls evenly. */
+.topbar {
+  height: 48px;
+  padding: 0 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.topbar-left h1 {
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* Status pill showing whether .obj models or placeholder 3D shapes are active */
+.badge {
+  font-size: 11px;
+  color: var(--text-muted);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.topbar-center,
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* PSEUDOCODE — Segmented Control (Studio View vs Camera View):
+   Two buttons inside one shared border; active button turns dark. */
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--surface-alt);
+}
+
+.seg-btn {
+  border: none;
+  background: transparent;
+  padding: 5px 12px;
+  font-size: 12px;
+  cursor: pointer;
+  color: var(--text-muted);
+}
+
+.seg-btn.active {
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 500;
+}
+
+/* Top bar dropdown & checkbox toggle chips */
+.inline-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.inline-control select {
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
+}
+
+.toggle-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--surface);
+  font-size: 12px;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* PSEUDOCODE — Main 3-Column Workspace Grid:
+   Fills remaining height below the 48px top bar:
+   [248px Left Panel] [Flexible 1fr 3D Viewport] [272px Right Inspector] */
+.workspace {
+  height: calc(100vh - 48px);
+  display: grid;
+  grid-template-columns: 248px 1fr 272px;
+}
+
+/* Shared vertical flex container for left and right sidebars */
+.panel {
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.left-panel {
+  border-right: 1px solid var(--border);
+}
+
+.right-panel {
+  border-left: 1px solid var(--border);
+}
+
+.panel-header {
+  padding: 12px 14px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.panel-header h2 {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.muted {
+  color: var(--text-muted);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+/* PSEUDOCODE — Left Equipment List:
+   Scrollable column of draggable cards (4 softboxes, 1 mannequin, 1 camera).
+   Cards highlight lightly when placed, and get a solid dark outline when selected. */
+.inventory-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.inv-card {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 9px 10px;
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: grab;
+  transition: border-color 0.12s, background 0.12s;
+}
+
+.inv-card:hover {
+  border-color: #999993;
+  background: var(--surface-alt);
+}
+
+.inv-card.placed {
+  background: var(--surface-alt);
+}
+
+.inv-card.selected {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+/* Simple text badge placeholder instead of generated icons/images */
+.inv-thumb {
+  width: 34px;
+  height: 34px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.inv-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.inv-name {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.inv-role {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.inv-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.inv-status {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.inv-status.on {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* PSEUDOCODE — Buttons:
+   Consistent rounded corners and minimal dark/light hover states. */
+button,
+select,
+input {
+  font-family: inherit;
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-small,
+.btn-chip {
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 12px;
+  border: 1px solid var(--border);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+  padding: 7px 10px;
+  font-weight: 500;
+}
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--text);
+  padding: 5px 10px;
+}
+
+.btn-secondary:hover {
+  background: var(--accent-soft);
+}
+
+.btn-small {
+  background: var(--surface);
+  color: var(--text);
+  padding: 3px 8px;
+  font-size: 11px;
+}
+
+.btn-small:hover {
+  background: var(--accent-soft);
+}
+
+.btn-link-danger {
+  background: none;
+  border: none;
+  color: var(--danger);
+  font-size: 11.5px;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.full-width {
+  width: 100%;
+  margin-top: 6px;
+}
+
+/* PSEUDOCODE — Sidebar Footers (Tips & Light Meter):
+   Pinned at bottom of sidebars with subtle tinted background. */
+.panel-footer {
+  padding: 10px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-alt);
+}
+
+.panel-footer h3 {
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.tips-list {
+  padding-left: 14px;
+  font-size: 11px;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  line-height: 1.35;
+}
+
+/* PSEUDOCODE — Center 3D Viewport & Floating Overlays:
+   stage-wrapper uses position: relative so overlays (hint pill, drop banner,
+   and camera viewfinder frame) float cleanly on top of the WebGL canvas. */
+.stage-wrapper {
+  position: relative;
+  background: var(--stage-bg);
+  overflow: hidden;
+}
+
+.canvas-container {
+  width: 100%;
+  height: 100%;
+}
+
+/* Bottom floating control hint pill (pointer-events: none lets mouse pass through to 3D canvas) */
+.stage-hint {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(20, 20, 22, 0.78);
+  color: #dcdcd6;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.drop-hint {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.92);
+  color: #111111;
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  pointer-events: none;
+}
+
+/* PSEUDOCODE — Camera Viewfinder Overlay:
+   Shown only in Camera View. Draws subtle corner brackets, center "+",
+   and focal-length label over the live camera render without blocking mouse drags. */
+.camera-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  padding: 28px;
+  display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+}
+
+.viewfinder-frame {
+  position: relative;
+  flex: 1;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.vf-corner {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-color: rgba(255, 255, 255, 0.8);
+  border-style: solid;
+}
+
+.vf-corner.tl { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+.vf-corner.tr { top: -1px; right: -1px; border-width: 2px 2px 0 0; }
+.vf-corner.bl { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; }
+.vf-corner.br { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+
+.vf-crosshair {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 18px;
+}
+
+.vf-meta {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  justify-content: space-between;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+/* PSEUDOCODE — Right Inspector Panel:
+   Scrollable stack of grouped controls for position, rotation, light, or camera lens. */
+.inspector-empty {
+  flex: 1;
+  padding: 20px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.placeholder-box {
+  border: 1px dashed var(--border);
+  border-radius: 6px;
+  padding: 24px 12px;
+  text-align: center;
+  color: var(--text-muted);
+  background: var(--surface-alt);
+}
+
+.inspector-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.control-group {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.control-group h3 {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.group-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* 2-column grid for each slider: [Label] [Numeric Readout] on top, [Slider] spanning full width below */
+.slider-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3px 8px;
+  align-items: center;
+}
+
+.slider-row label {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.slider-row .val {
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.slider-row input[type="range"] {
+  grid-column: 1 / -1;
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.switch-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.temp-quick-row,
+.tone-buttons {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.btn-chip {
+  flex: 1;
+  background: var(--surface-alt);
+  padding: 4px 6px;
+  font-size: 11px;
+}
+
+.btn-chip:hover,
+.btn-chip.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+
+.small-note {
+  margin-top: -4px;
+}
+
+.meter-readout {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+/* Utility class toggled by app.js to show/hide sections */
+.hidden {
+  display: none !important;
+}

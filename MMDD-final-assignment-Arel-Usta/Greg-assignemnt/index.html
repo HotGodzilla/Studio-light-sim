@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!--
+    PSEUDOCODE — Document Setup:
+    1. Set character encoding and responsive viewport scaling.
+    2. Title the browser tab.
+    3. Load our minimal mid-fidelity stylesheet (style.css).
+  -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Photo Studio Light Stager</title>
+  <!-- Load Jost as a webfont fallback for Futura -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!--
+    PSEUDOCODE — Top Header Bar:
+    Displays app title + 3D asset status on the left,
+    Studio View / Camera View switcher in the center,
+    and lighting presets + studio toggles on the right.
+  -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <h1 id="app-title">3D Studio Light Stager</h1>
+      <span class="badge" id="model-status">Loading 3D models...</span>
+    </div>
+
+    <div class="topbar-center">
+      <!-- Switch between orbiting the room (Studio View) or looking through the placed camera (Camera View) -->
+      <div class="segmented" role="group" aria-label="View Mode">
+        <button id="btn-studio-view" class="seg-btn active" type="button">Studio View</button>
+        <button id="btn-camera-view" class="seg-btn" type="button">Camera View</button>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <!-- Option shown in Camera View: allows dragging/scrolling with the mouse to aim & move the camera -->
+      <label class="toggle-chip hidden" id="cam-mouse-wrap" title="Use mouse drag and scroll to move the camera while in Camera View">
+        <input type="checkbox" id="toggle-cam-mouse" checked />
+        <span>Mouse Move Cam</span>
+      </label>
+
+      <!-- Preset selector: populated dynamically from studio-data.json -->
+      <label class="inline-control">
+        <span>Preset</span>
+        <select id="preset-select">
+          <option value="">Loading...</option>
+        </select>
+      </label>
+
+      <!-- Visual helpers: light cones, floor grid, and studio room worklight -->
+      <label class="toggle-chip">
+        <input type="checkbox" id="toggle-cones" checked />
+        <span>Light Cones</span>
+      </label>
+
+      <label class="toggle-chip">
+        <input type="checkbox" id="toggle-grid" checked />
+        <span>Floor Grid</span>
+      </label>
+
+      <label class="toggle-chip">
+        <input type="checkbox" id="toggle-worklight" />
+        <span>Worklight</span>
+      </label>
+
+      <button id="btn-reset" class="btn-secondary" type="button">Clear Stage</button>
+    </div>
+  </header>
+
+  <!--
+    PSEUDOCODE — Main 3-Column Workspace:
+    Grid layout divided into:
+      [ Left Sidebar: Equipment Inventory ] | [ Center: 3D Stage ] | [ Right Sidebar: Properties Inspector ]
+  -->
+  <main class="workspace">
+    <!--
+      PSEUDOCODE — Left Sidebar (Studio Equipment):
+      Lists 4 Softboxes, 1 Mannequin, and 1 Camera.
+      Each card can be clicked or dragged onto the 3D studio floor.
+      Footer shows beginner studio lighting tips loaded from JSON.
+    -->
+    <aside class="panel left-panel">
+      <div class="panel-header">
+        <h2>Studio Equipment</h2>
+        <p class="muted">Click or drag items onto the 3D stage.</p>
+      </div>
+
+      <div id="inventory-list" class="inventory-list">
+        <!-- Populated from studio-data.json by app.js -->
+      </div>
+
+      <div class="panel-footer">
+        <h3>Lighting Notes</h3>
+        <ul id="tips-list" class="tips-list">
+          <!-- Populated from studio-data.json by app.js -->
+        </ul>
+      </div>
+    </aside>
+
+    <!--
+      PSEUDOCODE — Center 3D Viewport:
+      1. #canvas-container holds the Three.js WebGL canvas.
+      2. #camera-overlay draws a viewfinder frame ONLY when Camera View is active.
+      3. #drop-hint appears when dragging an equipment card over the stage.
+      4. #stage-hint updates automatically to show mouse controls for the active view.
+    -->
+    <section class="stage-wrapper" id="stage-wrapper">
+      <div id="canvas-container" class="canvas-container"></div>
+
+      <!-- Camera Viewfinder Overlay (shown when Camera View is active) -->
+      <div id="camera-overlay" class="camera-overlay hidden">
+        <div class="viewfinder-frame">
+          <span class="vf-corner tl"></span>
+          <span class="vf-corner tr"></span>
+          <span class="vf-corner bl"></span>
+          <span class="vf-corner br"></span>
+          <div class="vf-crosshair">+</div>
+          <div class="vf-meta">
+            <span>CAM VIEW</span>
+            <span id="vf-lens">50mm</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Drop Hint when dragging from left sidebar -->
+      <div id="drop-hint" class="drop-hint hidden">Drop onto studio floor to place</div>
+
+      <!-- Bottom Interaction Hint (updates dynamically between Studio View and Camera View) -->
+      <div class="stage-hint" id="stage-hint">
+        Click item to select • Drag item on floor to move • Drag empty space to orbit • Scroll to zoom
+      </div>
+    </section>
+
+    <!--
+      PSEUDOCODE — Right Sidebar (Inspector & Light Meter):
+      IF nothing is selected -> show #inspector-empty placeholder.
+      ELSE -> show #inspector-body with:
+        1. Position (X, Z, Y), Rotation, Tilt, and "Aim at Mannequin" button.
+        2. Type-specific controls (Softbox light output OR Mannequin surface tone OR Camera FOV).
+      Footer always summarizes active softboxes and key-to-fill ratio.
+    -->
+    <aside class="panel right-panel">
+      <div class="panel-header">
+        <h2>Properties</h2>
+        <p id="selected-subtitle" class="muted">Select a placed item to adjust.</p>
+      </div>
+
+      <div id="inspector-empty" class="inspector-empty">
+        <div class="placeholder-box">No item selected</div>
+        <p class="muted">Place a softbox, mannequin, or camera on the stage, then click it to adjust position, rotation, or lighting.</p>
+      </div>
+
+      <div id="inspector-body" class="inspector-body hidden">
+        <!-- Common Placement Controls (shared across placed objects) -->
+        <div class="control-group">
+          <div class="group-title-row">
+            <h3 id="inspector-name">Item</h3>
+            <button id="btn-remove-selected" class="btn-link-danger" type="button">Remove</button>
+          </div>
+
+          <div class="slider-row">
+            <label for="ctrl-x">Left / Right (X)</label>
+            <span id="val-x" class="val">0.0m</span>
+            <input type="range" id="ctrl-x" min="-5" max="5" step="0.1" value="0" />
+          </div>
+
+          <div class="slider-row">
+            <label for="ctrl-z">Front / Back (Z)</label>
+            <span id="val-z" class="val">0.0m</span>
+            <input type="range" id="ctrl-z" min="-4.5" max="4.5" step="0.1" value="0" />
+          </div>
+
+          <div class="slider-row" id="row-y">
+            <label for="ctrl-y">Height (Y)</label>
+            <span id="val-y" class="val">0.0m</span>
+            <input type="range" id="ctrl-y" min="0" max="1.4" step="0.05" value="0" />
+          </div>
+
+          <div class="slider-row">
+            <label for="ctrl-rot">Rotation</label>
+            <span id="val-rot" class="val">0°</span>
+            <input type="range" id="ctrl-rot" min="-180" max="180" step="1" value="0" />
+          </div>
+
+          <div class="slider-row" id="row-tilt">
+            <label for="ctrl-tilt">Tilt</label>
+            <span id="val-tilt" class="val">0°</span>
+            <input type="range" id="ctrl-tilt" min="-45" max="30" step="1" value="-8" />
+          </div>
+
+          <button id="btn-aim-subject" class="btn-secondary full-width" type="button">
+            Aim at Mannequin
+          </button>
+        </div>
+
+        <!-- Softbox Light Controls (shown only when a Softbox is selected) -->
+        <div id="softbox-controls" class="control-group hidden">
+          <div class="group-title-row">
+            <h3>Light Output</h3>
+            <label class="switch-inline">
+              <input type="checkbox" id="ctrl-power" checked />
+              <span id="val-power">ON</span>
+            </label>
+          </div>
+
+          <div class="slider-row">
+            <label for="ctrl-intensity">Intensity</label>
+            <span id="val-intensity" class="val">100%</span>
+            <input type="range" id="ctrl-intensity" min="0" max="200" step="5" value="100" />
+          </div>
+
+          <div class="slider-row">
+            <label for="ctrl-temp">Color Temp</label>
+            <span id="val-temp" class="val">5500K</span>
+            <input type="range" id="ctrl-temp" min="2800" max="7500" step="100" value="5500" />
+          </div>
+
+          <div class="temp-quick-row">
+            <button type="button" class="btn-chip" data-temp="3200">Warm 3200K</button>
+            <button type="button" class="btn-chip" data-temp="5500">Day 5500K</button>
+            <button type="button" class="btn-chip" data-temp="7000">Cool 7000K</button>
+          </div>
+
+          <div class="slider-row">
+            <label for="ctrl-spread">Beam Spread</label>
+            <span id="val-spread" class="val">40°</span>
+            <input type="range" id="ctrl-spread" min="18" max="65" step="1" value="40" />
+          </div>
+        </div>
+
+        <!-- Mannequin Surface Controls (shown only when Mannequin is selected) -->
+        <div id="mannequin-controls" class="control-group hidden">
+          <h3>Subject Surface</h3>
+          <p class="muted small-note">Change tone to observe light &amp; shadow reflection.</p>
+          <div id="tone-buttons" class="tone-buttons">
+            <!-- Populated from studio-data.json by app.js -->
+          </div>
+        </div>
+
+        <!-- Camera Lens Controls (shown only when Camera is selected) -->
+        <div id="camera-controls" class="control-group hidden">
+          <h3>Camera Lens</h3>
+          <div class="slider-row">
+            <label for="ctrl-fov">Field of View</label>
+            <span id="val-fov" class="val">45°</span>
+            <input type="range" id="ctrl-fov" min="22" max="75" step="1" value="45" />
+          </div>
+          <button id="btn-preview-cam" class="btn-primary full-width" type="button">
+            Look Through Camera
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Studio Light Meter Summary -->
+      <div class="panel-footer meter-box">
+        <h3>Light Summary</h3>
+        <div id="meter-readout" class="meter-readout">
+          Active lights: 0 / 4
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!--
+    PSEUDOCODE — Scripts:
+    1. Load Three.js core, OrbitControls, and OBJLoader (global non-module builds so file:// works).
+    2. Load app.js to build the 3D stage and connect all UI controls.
+  -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/OBJLoader.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
